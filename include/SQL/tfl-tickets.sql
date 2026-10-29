@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Oct 23, 2026 at 10:31 AM
+-- Generation Time: Oct 29, 2026 at 03:04 PM
 -- Server version: 8.4.3
 -- PHP Version: 8.3.36
 
@@ -31,7 +31,8 @@ CREATE TABLE `orders` (
   `ID` int NOT NULL,
   `UUID` int NOT NULL,
   `Cost` varchar(5) NOT NULL,
-  `QR` varchar(255) NOT NULL
+  `QR` varchar(255) NOT NULL,
+  `Date` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------
