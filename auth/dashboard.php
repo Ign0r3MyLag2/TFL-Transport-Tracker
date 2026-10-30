@@ -24,6 +24,7 @@ $UUID = $_SESSION['UUID'];
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="../include/CSS/styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <title>Dashboard - TFL Ticket Tracker</title>
 </head>
 <body>
@@ -44,17 +45,73 @@ $UUID = $_SESSION['UUID'];
             $result = $conn->query($sql);
 
             if ($result->num_rows > 0) {
-                echo '<ul>';
+                $ticketCount = $result->num_rows;
+                echo '<div class="ticket-carousel" aria-live="polite">';
                 while ($row = $result->fetch_assoc()) {
-                    echo '<li>Ticket ID: ' . $row['Ticket_ID'] . ' - Status: ' . $row['Status'] . '</li>';
-                    echo '<li>Purchased on: ' . $row['Date'] . ' - Cost: £' . $row['Cost'] . '</li>';
+                    echo '<div class="ticket-slide" hidden>';
+                    echo '<p>Ticket ID: ' . htmlspecialchars($row['Ticket_ID'], ENT_QUOTES, 'UTF-8') . ' - Status: ' . htmlspecialchars($row['Ticket_Status'], ENT_QUOTES, 'UTF-8') . '</p>';
+                    echo '<p>Purchased on: ' . htmlspecialchars($row['Date'], ENT_QUOTES, 'UTF-8') . ' - Cost: £' . htmlspecialchars($row['Cost'], ENT_QUOTES, 'UTF-8') . '</p>';
+                    echo '<div>Ticket QR Code: <div class="ticket-qr" data-ticket-id="' . htmlspecialchars($row['Ticket_ID'], ENT_QUOTES, 'UTF-8') . '"></div></div>';
+                    echo '</div>';
                 }
-                echo '</ul>';
+                echo '</div>';
+                if ($ticketCount > 1) {
+                    echo '<div class="ticket-carousel-controls"><button type="button" class="ticket-previous">Previous</button> <span class="ticket-position" aria-live="polite"></span> <button type="button" class="ticket-next">Next</button></div>';
+                }
             } else {
                 echo '<p>No tickets found.</p>';
             }
             ?>
         </div>
     </div>
+    <div class="Ticket-Registration">
+        <div class="message-box">
+            <h2>Register a Ticket not bought on your account</h2>
+            <form action="../tickets/register_ticket.php" method="post">
+                <label for="Ticket_ID">Ticket ID:</label>
+                <input type="text" name="Ticket_ID" placeholder="Enter Ticket ID" required>
+                <button type="submit">Register Ticket</button>
+            </form>
+        </div>
+    </div>
+
+
+
+
+    <script>
+        document.querySelectorAll('.ticket-carousel').forEach(function (carousel) {
+            var tickets = Array.from(carousel.querySelectorAll('.ticket-slide'));
+            var controls = carousel.nextElementSibling;
+            var currentTicket = 0;
+
+            function showTicket(index) {
+                currentTicket = (index + tickets.length) % tickets.length;
+                tickets.forEach(function (ticket, ticketIndex) {
+                    ticket.hidden = ticketIndex !== currentTicket;
+                });
+                if (controls && controls.classList.contains('ticket-carousel-controls')) {
+                    controls.querySelector('.ticket-position').textContent = (currentTicket + 1) + ' of ' + tickets.length;
+                }
+            }
+
+            showTicket(0);
+            if (controls && controls.classList.contains('ticket-carousel-controls')) {
+                controls.querySelector('.ticket-previous').addEventListener('click', function () {
+                    showTicket(currentTicket - 1);
+                });
+                controls.querySelector('.ticket-next').addEventListener('click', function () {
+                    showTicket(currentTicket + 1);
+                });
+            }
+        });
+
+        document.querySelectorAll('.ticket-qr').forEach(function (element) {
+            new QRCode(element, {
+                text: element.dataset.ticketId,
+                width: 128,
+                height: 128
+            });
+        });
+    </script>
     <button type="button" onclick="window.location.href='logout.php'">Logout</button>
 

@@ -14,6 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // Output the 36 character UUID.
         return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($data), 4));
+
     }
     $UUID = UUID();
     $Username = mysqli_real_escape_string($conn, stripslashes($_POST['Username']));
