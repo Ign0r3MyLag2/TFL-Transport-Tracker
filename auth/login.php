@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 } else {
     // Display the login form
 ?>
-<doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -52,13 +52,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="icon" type="image/x-icon" href="../include/images/logo.png">
     <title>Login - TFL Ticket Tracker</title>
 </head>
-<body>
-    <form action="" method="post">
-        <input type="text" class="login-input" name="Username" placeholder="Username" required>
-        <input type="password" class="login-input" name="password" placeholder="Password" required>
-        <button type="submit">Log In</button>
-        <p class="link">Don't have an account? <a href="register.php">Register Now</a></p>
-    </form>
+
+<body class="login-body">
+
+    <?php require_once __DIR__ . '/../include/header.php'; ?>
+
+    <main class="login-container">
+        <div class="login-form">
+            <h1>Login</h1>
+            <form action="" method="post">
+                <input type="text" class="login-input" name="Username" placeholder="Username" required>
+                <input type="password" class="login-input" name="password" placeholder="Password" required>
+                <button type="submit">Log In</button>
+                <p class="link">Don't have an account? <button type="button" onclick="window.location.href='register.php'">Register Now</button></p>
+            </form>
+        </div>
+    </main>
+
+    <?php require_once __DIR__ . '/../include/footer.php'; ?>
+
 </body>
 </html>
 <?php

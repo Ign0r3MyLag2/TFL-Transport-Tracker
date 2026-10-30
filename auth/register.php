@@ -61,25 +61,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="icon" type="image/x-icon" href="../include/images/logo.png">
     <title>Register - TFL Ticket Tracker</title>
 </head>
-<body>
-        <form action="" method="post">
-            <label for="Username">Username:</label>
-            <input type="text" class="login-input" name="Username" placeholder="Username" required>
 
-            <label for="F_Name">First Name:</label>
-            <input type="text" class="login-input" name="F_Name" placeholder="First Name" required>	
+<body class="register-body">
 
-            <label for="L_Name">Last Name:</label>
-            <input type="text" class="login-input" name="L_Name" placeholder="Last Name" required>	
+    <?php require_once __DIR__ . '/../include/header.php'; ?>
 
-            <label for="Password">Password:</label>
-            <input type="password" class="login-input" name="Password" placeholder="Password" required>
+    <main class="register-container">
+        <div class="register-form">
+            <h1>Register</h1>
+            <form action="" method="post">
+                <input type="text" class="login-input" name="Username" placeholder="Username" required>
 
-            <label for="Email">Email:</label>
-            <input type="email" class="login-input" name="Email" placeholder="Email" required>
+                <input type="password" class="login-input" name="Password" placeholder="Password" required>
 
-            <button type="submit">Submit</button>
-            <p class="link">Already have an account? <a href="login.php">Login here</a></p>
-        </form>
+                <input type="email" class="login-input" name="Email" placeholder="Email" required>
+
+                <input type="text" class="login-input" name="F_Name" placeholder="First Name" required>	
+
+                <input type="text" class="login-input" name="L_Name" placeholder="Last Name" required>	
+
+                <button type="submit">Submit</button>
+                <p class="link">Already have an account? <button type="button" onclick="window.location.href='login.php'">Login here</button></p>
+            </form>
+        </div>
+    </main>
+
+    <?php require_once __DIR__ . '/../include/footer.php'; ?>
+
 </body>
 </html>

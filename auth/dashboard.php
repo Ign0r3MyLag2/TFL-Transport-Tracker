@@ -1,24 +1,68 @@
 <?php
 session_start();
-if (!isset($_SESSION['UUID'])) {
-    echo '
-    <div class="centered-body">
-        <div class="message-box">
-            <p>To be able to access this page</p>
-            <p>Please <a href="./login.php">login</a>!</p>
-        </div>
-    </div>
-    ';
-    die();
-}
 
+
+//Check if the user is logged in
+if (!isset($_SESSION['UUID'])) {
+    header("Refresh: 5; url=login.php");
+    http_response_code(401);
+    ?>
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Login Required - TFL Ticket Tracker</title>
+        <link rel="stylesheet" href="../include/CSS/styles.css">
+    </head>
+
+    //show a warning message if the user is not logged in
+    <body class="warning-body">
+        <div class="dashboard-container-warning">
+            <div class="warning-icon">!</div>
+
+            <h1>Login Required</h1>
+
+            <p>You must be logged in to access the dashboard.</p>
+
+            <p class="redirect-text">
+                Redirecting to login in
+                <strong id="countdown">5</strong> seconds...
+            </p>
+
+            <a href="login.php" class="warning-button">
+                Login Now
+            </a>
+        </div>
+
+        <script>
+            let seconds = 5;
+
+            const countdown = setInterval(() => {
+                seconds--;
+                document.getElementById("countdown").textContent = seconds;
+
+                // Redirect to login.php when countdown reaches 0
+                if (seconds <= 0) {
+                    clearInterval(countdown);
+                    window.location.replace("login.php");
+                }
+            }, 1000);
+        </script>
+    </body>
+    </html>
+    <?php
+    exit;
+}
+?>
+<?php
 // Database connection
 require_once __DIR__ . '/../include/db.php';
 
 // Get the UUID of the logged-in user
 $UUID = $_SESSION['UUID'];
 ?>
-<Doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -29,6 +73,9 @@ $UUID = $_SESSION['UUID'];
     <title>Dashboard - TFL Ticket Tracker</title>
 </head>
 <body>
+
+    <?php require_once __DIR__ . '/../include/header.php'; ?>
+
     <div class="User-Info">
         <div class="message-box">
             <h1>Welcome, <?php echo $_SESSION['F_Name'] . ' ' . $_SESSION['L_Name']; ?>!</h1>
@@ -116,3 +163,7 @@ $UUID = $_SESSION['UUID'];
     </script>
     <button type="button" onclick="window.location.href='logout.php'">Logout</button>
 
+    <?php require_once __DIR__ . '/../include/footer.php'; ?>
+
+</body>
+</html>
