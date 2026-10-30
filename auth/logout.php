@@ -2,7 +2,8 @@
 <html lang="en">
     <head>
         <link rel="stylesheet" href="../CSS/styles.css">
-        <title>Log out</title>
+        <link rel="icon" type="image/x-icon" href="../include/images/logo.png">
+        <title>Log out - TFL Ticket Tracker</title>
         <meta http-equiv="refresh" content="1; url='./login.php'" />
 <body>
     <?php

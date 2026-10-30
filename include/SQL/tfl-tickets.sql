@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Oct 30, 2026 at 09:17 AM
+-- Generation Time: Oct 30, 2026 at 11:06 AM
 -- Server version: 8.4.3
 -- PHP Version: 8.3.36
 
@@ -29,9 +29,9 @@ SET time_zone = "+00:00";
 
 CREATE TABLE `orders` (
   `ID` int NOT NULL,
-  `UUID` varchar(255) NOT NULL,
+  `UUID` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
   `Ticket_ID` varchar(255) NOT NULL,
-  `Status` varchar(10) NOT NULL DEFAULT 'Valid',
+  `Ticket_Status` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'Valid',
   `Cost` varchar(5) NOT NULL,
   `QR` varchar(255) NOT NULL,
   `Date` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP

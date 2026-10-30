@@ -43,12 +43,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 } else {
     // Display the login form
 ?>
+<doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../include/CSS/styles.css">
+    <link rel="icon" type="image/x-icon" href="../include/images/logo.png">
+    <title>Login - TFL Ticket Tracker</title>
+</head>
+<body>
     <form action="" method="post">
         <input type="text" class="login-input" name="Username" placeholder="Username" required>
         <input type="password" class="login-input" name="password" placeholder="Password" required>
         <button type="submit">Log In</button>
         <p class="link">Don't have an account? <a href="register.php">Register Now</a></p>
     </form>
+</body>
+</html>
 <?php
 }
 ?>

@@ -24,6 +24,7 @@ $UUID = $_SESSION['UUID'];
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="../include/CSS/styles.css">
+    <link rel="icon" type="image/x-icon" href="../include/images/logo.png">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <title>Dashboard - TFL Ticket Tracker</title>
 </head>

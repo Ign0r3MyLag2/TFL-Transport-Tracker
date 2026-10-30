@@ -53,6 +53,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../include/CSS/styles.css">
+    <link rel="icon" type="image/x-icon" href="../include/images/logo.png">
+    <title>Register - TFL Ticket Tracker</title>
+</head>
+<body>
         <form action="" method="post">
             <label for="Username">Username:</label>
             <input type="text" class="login-input" name="Username" placeholder="Username" required>
@@ -72,4 +81,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <button type="submit">Submit</button>
             <p class="link">Already have an account? <a href="login.php">Login here</a></p>
         </form>
+</body>
 </html>
