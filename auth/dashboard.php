@@ -99,6 +99,8 @@ $UUID = $_SESSION['UUID'];
                 while ($row = $result->fetch_assoc()) {
                     echo '<div class="ticket-slide" hidden>';
                     echo '<p>Ticket ID: ' . htmlspecialchars($row['Ticket_ID'], ENT_QUOTES, 'UTF-8') . '</p>';
+                    echo '<p>From: ' . htmlspecialchars($row['Start_Station'], ENT_QUOTES, 'UTF-8') . '</p>';
+                    echo '<p>To: ' . htmlspecialchars($row['End_Station'], ENT_QUOTES, 'UTF-8') . '</p>';
                     echo '<p>Status: ' . htmlspecialchars($row['Ticket_Status'], ENT_QUOTES, 'UTF-8') . '</p>';
                     echo '<p>Purchased on: ' . htmlspecialchars($row['Date'], ENT_QUOTES, 'UTF-8') . '</p>';
                     echo '<p>Cost: £' . htmlspecialchars($row['Cost'], ENT_QUOTES, 'UTF-8') . '</p>';

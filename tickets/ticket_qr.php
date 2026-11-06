@@ -21,7 +21,7 @@ if (!is_string($ticketId) || $ticketId === '') {
 
 // Verify that the ticket belongs to the logged-in user
 $stmt = $conn->prepare(
-    "SELECT Ticket_ID, Ticket_Status, Date, Cost
+    "SELECT Ticket_ID, Start_Station, End_Station, Ticket_Status, Date, Cost
      FROM orders
      WHERE Ticket_ID = ? AND UUID = ?
      LIMIT 1"
@@ -84,6 +84,14 @@ $stmt->close();
             <p>
                 <strong>Ticket ID:</strong>
                 <?= htmlspecialchars((string)$ticket['Ticket_ID'], ENT_QUOTES, 'UTF-8') ?>
+            </p>
+            <p>
+                <strong>From:</strong>
+                <?= htmlspecialchars((string)$ticket['Start_Station'], ENT_QUOTES, 'UTF-8') ?>
+            </p>
+            <p>
+                <strong>To:</strong>
+                <?= htmlspecialchars((string)$ticket['End_Station'], ENT_QUOTES, 'UTF-8') ?>
             </p>
             <p>
                 <strong>Status:</strong>

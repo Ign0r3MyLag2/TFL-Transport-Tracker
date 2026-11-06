@@ -28,26 +28,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (mysqli_num_rows($result) > 0) {
         echo "<div class='form'> 
-        <h3>Email already registered. Please use a different email or login.</h3>
+        <h3>Email already registered. Please use a different email or <a href='login.php'>login</a>.</h3>
         <br/>Click here to <a href='register.php'>try again</a>.
         </div>";
     } else {
-        $hashedPassword = password_hash($Password, PASSWORD_DEFAULT); // Hashing password securely
+        $query = "SELECT * FROM `users` WHERE Username = '$Username'";
+        $result = mysqli_query($conn, $query);
 
-        $query = "INSERT INTO `users` (UUID, F_Name, L_Name, Email, Username, Password)
-            VALUES (?, ?, ?, ?, ?, ?)";
-        $stmt = mysqli_prepare($conn, $query);
-        mysqli_stmt_bind_param($stmt, "ssssss", $UUID, $F_Name, $L_Name, $Email, $Username, $hashedPassword);
-        if (mysqli_stmt_execute($stmt)) {
-            echo "<div class='form'>
-            <h3>You have registered successfully.</h3>
-            <br/>Click here to <a href='login.php'>Login</a>.
-            </div>";
-        } else {
+        if (mysqli_num_rows($result) > 0) {
             echo "<div class='form'> 
-            <h3>There was an error in the registration process. Please try again.</h3>
+            <h3>Username already taken. Please choose a different username or <a href='login.php'>sign in</a>.</h3>
             <br/>Click here to <a href='register.php'>try again</a>.
             </div>";
+        } else {
+            $hashedPassword = password_hash($Password, PASSWORD_DEFAULT); // Hashing password securely
+
+            $query = "INSERT INTO `users` (UUID, F_Name, L_Name, Email, Username, Password)
+                VALUES (?, ?, ?, ?, ?, ?)";
+            $stmt = mysqli_prepare($conn, $query);
+            mysqli_stmt_bind_param($stmt, "ssssss", $UUID, $F_Name, $L_Name, $Email, $Username, $hashedPassword);
+            if (mysqli_stmt_execute($stmt)) {
+                echo "<div class='form'>
+                <h3>You have registered successfully.</h3>
+                <br/>Click here to <a href='login.php'>Login</a>.
+                </div>";
+            } else {
+                echo "<div class='form'> 
+                <h3>There was an error in the registration process. Please try again.</h3>
+                <br/>Click here to <a href='register.php'>try again</a>.
+                </div>";
+            }
         }
     }
 }
