@@ -75,7 +75,7 @@ $UUID = $_SESSION['UUID'];
 </head>
 <body class="dashboard-body">
 
-    <?php require_once __DIR__ . '/../include/header.php'; ?>
+    <?php require_once __DIR__ . '/../include/Templates/header.php'; ?>
     <main class="dashboard-container">
         <div class="dashboard-welcome">
             <h1>Welcome, <?php echo $_SESSION['F_Name'] . ' ' . $_SESSION['L_Name']; ?>!</h1>
@@ -138,7 +138,7 @@ $UUID = $_SESSION['UUID'];
         <button type="button" onclick="window.location.href='logout.php'">Logout</button>
     </div>
 
-    <?php require_once __DIR__ . '/../include/footer.php'; ?>
+    <?php require_once __DIR__ . '/../include/Templates/footer.php'; ?>
 
 </body>
 </html>

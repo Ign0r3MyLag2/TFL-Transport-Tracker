@@ -55,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <body class="login-body">
 
-    <?php require_once __DIR__ . '/../include/header.php'; ?>
+    <?php require_once __DIR__ . '/../include/Templates/header.php'; ?>
 
     <main class="login-container">
         <div class="login-form">
@@ -69,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
     </main>
 
-    <?php require_once __DIR__ . '/../include/footer.php'; ?>
+    <?php require_once __DIR__ . '/../include/Templates/footer.php'; ?>
 
 </body>
 </html>

@@ -74,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <body class="register-body">
 
-    <?php require_once __DIR__ . '/../include/header.php'; ?>
+    <?php require_once __DIR__ . '/../include/Templates/header.php'; ?>
 
     <main class="register-container">
         <div class="register-form">
@@ -96,7 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
     </main>
 
-    <?php require_once __DIR__ . '/../include/footer.php'; ?>
+    <?php require_once __DIR__ . '/../include/Templates/footer.php'; ?>
 
 </body>
 </html>
