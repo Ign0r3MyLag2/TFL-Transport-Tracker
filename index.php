@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="./include/CSS/styles.css">
     <link rel="icon" type="image/x-icon" href="./include/images/logo.png">
     <script src="./include/JS/Station-search.js" defer></script>
+    <script src="./include/JS/Journey-search.js" defer></script>
     <title>Home - TFL Ticket Tracker</title>
 </head>
 <body class="home-body">
@@ -26,8 +27,7 @@
     
     <div class="journey-planner">
         <h2>Plan Your Journey</h2>
-        <form action="" method="post" id="journey-form"
-            data-station-api="./api/Station_search.php">
+        <form id="journey-search-form" data-station-api="./api/Station_search.php">
             <div class="journey-fields">
 
                 <div class="journey-field station-field">
@@ -82,6 +82,7 @@
         </form>
     </div>
 
+    <div id="journey-results" aria-live="polite"></div>
 
     <?php require_once __DIR__ . '/./include/Templates/footer.php'; ?>
 

@@ -1,64 +1,89 @@
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    const form = document.getElementById("journey-form");
-
     function setupStationSearch(inputId, hiddenId, listId) {
         const input = document.getElementById(inputId);
         const hidden = document.getElementById(hiddenId);
         const list = document.getElementById(listId);
 
-        let timeout;
-        let controller;
+        // Check that all required elements exist
+        if (!input || !hidden || !list) {
+            console.error("Station search elements missing:", {
+                inputId,
+                hiddenId,
+                listId
+            });
+            return;
+        }
+
+        let timeout = null;
+        let controller = null;
 
         function closeSuggestions() {
             list.replaceChildren();
             list.classList.remove("active");
         }
 
+        // Search when the user types
         input.addEventListener("input", () => {
             clearTimeout(timeout);
-            controller?.abort();
 
+            if (controller) {
+                controller.abort();
+                controller = null;
+            }
+
+            // Clear previously selected station ID
             hidden.value = "";
             closeSuggestions();
 
             const query = input.value.trim();
 
+            // Require at least 2 characters
             if (query.length < 2) {
                 return;
             }
 
+            // Wait until user stops typing
             timeout = setTimeout(async () => {
-                controller = new AbortController();
+                const requestController = new AbortController();
+                controller = requestController;
 
                 try {
                     const url = "./include/api/Station-search.php?q="
                         + encodeURIComponent(query);
 
                     const response = await fetch(url, {
-                        signal: controller.signal
+                        signal: requestController.signal
                     });
 
                     if (!response.ok) {
-                        throw new Error("Station search failed");
+                        throw new Error(
+                            "Station search failed: " + response.status
+                        );
                     }
 
                     const stations = await response.json();
 
-                    // Ignore results if the user has typed more.
+                    // Ignore outdated results
                     if (input.value.trim() !== query) {
                         return;
                     }
 
                     closeSuggestions();
 
-                    if (!Array.isArray(stations) || !stations.length) {
+                    if (!Array.isArray(stations) || stations.length === 0) {
                         return;
                     }
 
+                    // Create station suggestions
                     stations.forEach(station => {
+                        if (!station.name || !station.id) {
+                            return;
+                        }
+
                         const option = document.createElement("button");
+
                         option.type = "button";
                         option.className = "station-option";
                         option.textContent = station.name;
@@ -66,63 +91,64 @@ document.addEventListener("DOMContentLoaded", () => {
                         option.addEventListener("click", () => {
                             input.value = station.name;
                             hidden.value = station.id;
+
+                            clearTimeout(timeout);
+                            requestController.abort();
+
                             closeSuggestions();
                         });
 
                         list.appendChild(option);
                     });
 
-                    list.classList.add("active");
+                    if (list.childElementCount > 0) {
+                        list.classList.add("active");
+                    }
 
                 } catch (error) {
                     if (error.name !== "AbortError") {
-                        console.error("TfL search:", error);
+                        console.error("TfL station search:", error);
                         closeSuggestions();
                     }
+                } finally {
+                    if (controller === requestController) {
+                        controller = null;
+                    }
                 }
+
             }, 300);
         });
 
+        // Close suggestions using Escape
         input.addEventListener("keydown", event => {
             if (event.key === "Escape") {
                 closeSuggestions();
             }
         });
 
+        // Close suggestions when clicking elsewhere
         document.addEventListener("click", event => {
-            if (!event.target.closest(
-                "#" + inputId + ", #" + listId
-            )) {
+            if (
+                !input.contains(event.target) &&
+                !list.contains(event.target)
+            ) {
                 closeSuggestions();
             }
         });
     }
 
+    // From station autocomplete
     setupStationSearch(
         "from",
         "from-id",
         "from-suggestions"
     );
 
+    // To station autocomplete
     setupStationSearch(
         "to",
         "to-id",
         "to-suggestions"
     );
 
-    form.addEventListener("submit", event => {
-        const fromId = document.getElementById("from-id").value;
-        const toId = document.getElementById("to-id").value;
-
-        if (!fromId || !toId) {
-            event.preventDefault();
-            alert("Please select both stations from the suggestions.");
-            return;
-        }
-
-        if (fromId === toId) {
-            event.preventDefault();
-            alert("Departure and destination must be different.");
-        }
-    });
 });

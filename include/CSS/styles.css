@@ -534,9 +534,9 @@
     align-items: center;
     justify-content: center;
     width: 100%;
+    max-width: 800px;
     box-sizing: border-box;
     margin: 1rem auto 2rem;
-    max-width: 800px;
     padding: 2rem;
     border-radius: 8px;
     background-color: #f5f5f5;
@@ -547,9 +547,11 @@
     width: 100%;
 }
 
+/* Form grid */
+
 .journey-fields {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 1rem;
     margin-bottom: 1rem;
 }
@@ -565,6 +567,8 @@
     font-weight: 600;
 }
 
+/* Inputs */
+
 .journey-planner input {
     width: 100%;
     box-sizing: border-box;
@@ -573,6 +577,13 @@
     border-radius: 4px;
     font-size: 1rem;
 }
+
+.journey-planner input:focus {
+    outline: 2px solid #1c3f94;
+    outline-offset: 1px;
+}
+
+/* Buttons */
 
 .journey-planner button {
     width: 100%;
@@ -592,11 +603,15 @@
     background-color: #d71920;
 }
 
+/* Heading */
+
 .journey-planner h2 {
     margin: 0 0 1.5rem;
     font-size: 2rem;
     text-align: center;
 }
+
+/* Dropdown */
 
 .journey-planner select {
     width: 100%;
@@ -616,8 +631,143 @@
     outline-offset: 1px;
 }
 
+/* Time selection */
+
 .journey-time-group {
     display: flex;
     flex-direction: column;
     gap: 1rem;
+}
+
+#journey-results {
+    width: 100%;
+    max-width: 800px;
+    box-sizing: border-box;
+    margin: 24px auto 2rem;
+    padding: 0;
+}
+
+.journey-results-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin: 0 0 1.5rem;
+    color: #222;
+}
+
+/* Individual journey cards */
+
+.journey-card {
+    width: 100%;
+    box-sizing: border-box;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    transition: box-shadow 0.2s ease;
+}
+
+.journey-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+/* Journey title */
+
+.journey-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin: 0 0 1.25rem;
+    color: #1c3f94;
+}
+
+/* Departure, arrival and duration */
+
+.journey-times {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1.25rem;
+}
+
+.journey-times p {
+    margin: 0;
+    font-size: 1rem;
+    color: #333;
+}
+
+.journey-duration {
+    font-weight: 700;
+    color: #1c3f94 !important;
+}
+
+/* Journey route details */
+
+.journey-legs {
+    border-top: 1px solid #e5e5e5;
+    padding-top: 1.25rem;
+}
+
+.journey-legs-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 0 0 1rem;
+    color: #222;
+}
+
+.journey-leg {
+    padding: 1rem 0;
+    border-bottom: 1px solid #eee;
+}
+
+.journey-leg:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.journey-leg-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1c3f94;
+    margin: 0 0 0.4rem;
+}
+
+.journey-leg-route {
+    font-size: 0.95rem;
+    color: #333;
+    margin: 0 0 0.4rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.journey-leg-duration {
+    font-size: 0.875rem;
+    color: #666;
+    margin: 0;
+}
+
+.journey-error {
+    background-color: #fff0f0;
+    border-left: 4px solid #e53935;
+    color: #b71c1c;
+    padding: 14px;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+}
+
+.journey-message {
+    background-color: #f5f5f5;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 1rem;
+    color: #333;
+    text-align: center;
+}
+
+.journey-fare {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #1c3f94;
+    margin: 12px 0;
 }
