@@ -9,7 +9,7 @@ if (!isset($_SESSION['UUID'])) {
 }
 
 // Database connection
-require_once __DIR__ . '/../include/db.php';
+require_once __DIR__ . '/../include/private/db.php';
 
 // Get the ticket ID from the URL
 $ticketId = $_GET['id'] ?? '';

@@ -56,7 +56,7 @@ if (!isset($_SESSION['UUID'])) {
 ?>
 <?php
 // Database connection
-require_once __DIR__ . '/../include/db.php';
+require_once __DIR__ . '/../include/private/db.php';
 
 // Get the UUID of the logged-in user
 $UUID = $_SESSION['UUID'];

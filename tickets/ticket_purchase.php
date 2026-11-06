@@ -1,5 +1,5 @@
 <?php
-    require_once __DIR__ . '/../include/db.php';
+    require_once __DIR__ . '/../include/private/db.php';
     session_start();
     
     $UUID = $_SESSION['UUID'] ?? null;

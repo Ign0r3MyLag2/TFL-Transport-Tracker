@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once __DIR__ . '/../include/db.php';
+require_once __DIR__ . '/../include/private/db.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Escape and strip tags from the input
