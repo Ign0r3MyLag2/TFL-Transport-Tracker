@@ -87,7 +87,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Display a single journey
-    function createJourneyCard(journey, index) {
+    
+    function createJourneyCard(journey, index, search) {
         const card = document.createElement("article");
         card.className = "journey-card";
 
@@ -118,29 +119,49 @@ document.addEventListener("DOMContentLoaded", () => {
             `Duration: ${formatDuration(journey.duration)}`
         );
 
-        timeContainer.append(departure, arrival, duration);
+        // Fare returned by TfL, if available
+        const totalCost = journey.fare?.totalCost;
+
+        const fareText =
+            typeof totalCost === "number" && totalCost >= 0
+                ? `£${(totalCost / 100).toFixed(2)}`
+                : "Unavailable";
+
+        const fare = createText(
+            "p",
+            "journey-fare",
+            `Fare: ${fareText}`
+        );
+
+        // Duration and booking button share one column
+        const durationColumn = document.createElement("div");
+        durationColumn.className = "journey-duration-column";
+
+        const bookButton = document.createElement("button");
+        bookButton.type = "button";
+        bookButton.className = "journey-book-button";
+        bookButton.textContent = "Book Now";
+
+        // Departure column with fare underneath
+        const departureColumn = document.createElement("div");
+        departureColumn.className = "journey-departure-column";
+
+        departureColumn.append(departure, fare);
+
+        // Duration column with booking button underneath
+        durationColumn.append(duration, bookButton);
+
+        // Three columns across the top
+        timeContainer.append(
+            departureColumn,
+            arrival,
+            durationColumn
+        );
 
         card.append(heading, timeContainer);
 
-        // Display fare if supplied by TfL
-        const totalCost = journey.fare?.totalCost;
-
-        const fare = document.createElement("p");
-        fare.className = "journey-fare";
-
-        if (typeof totalCost === "number" && totalCost > 0) {
-            fare.textContent = `Fare: £${(totalCost / 100).toFixed(2)}`;
-        } else {
-            fare.textContent = "Fare: Not available";
-        }
-
-        card.appendChild(fare);
-
-        // Display the individual journey legs
-        if (
-            Array.isArray(journey.legs) &&
-            journey.legs.length > 0
-        ) {
+        // Individual journey legs
+        if (Array.isArray(journey.legs) && journey.legs.length > 0) {
             const legsContainer = document.createElement("div");
             legsContainer.className = "journey-legs";
 
@@ -156,45 +177,37 @@ document.addEventListener("DOMContentLoaded", () => {
                 const legElement = document.createElement("div");
                 legElement.className = "journey-leg";
 
-                const mode =
-                    leg.mode?.name ||
-                    "Transport";
+                const mode = leg.mode?.name || "Transport";
 
                 const line =
                     leg.routeOptions?.[0]?.name ||
                     leg.instruction?.summary ||
                     mode;
 
-                const departureName =
+                const from =
                     leg.departurePoint?.commonName ||
                     "Unknown location";
 
-                const arrivalName =
+                const to =
                     leg.arrivalPoint?.commonName ||
                     "Unknown location";
 
-                const legTitle = createText(
-                    "p",
-                    "journey-leg-title",
-                    `${legIndex + 1}. ${line}`
-                );
-
-                const legRoute = createText(
-                    "p",
-                    "journey-leg-route",
-                    `${departureName} → ${arrivalName}`
-                );
-
-                const legDuration = createText(
-                    "p",
-                    "journey-leg-duration",
-                    `${formatDuration(leg.duration)}`
-                );
-
                 legElement.append(
-                    legTitle,
-                    legRoute,
-                    legDuration
+                    createText(
+                        "p",
+                        "journey-leg-title",
+                        `${legIndex + 1}. ${line}`
+                    ),
+                    createText(
+                        "p",
+                        "journey-leg-route",
+                        `${from} → ${to}`
+                    ),
+                    createText(
+                        "p",
+                        "journey-leg-duration",
+                        formatDuration(leg.duration)
+                    )
                 );
 
                 legsContainer.appendChild(legElement);
@@ -202,6 +215,54 @@ document.addEventListener("DOMContentLoaded", () => {
 
             card.appendChild(legsContainer);
         }
+
+        // Handle booking
+        bookButton.addEventListener("click", async () => {
+            bookButton.disabled = true;
+            bookButton.textContent = "Selecting...";
+
+            try {
+                const response = await fetch(
+                    "./include/API/Book-journey.php",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Accept": "application/json"
+                        },
+                        credentials: "same-origin",
+                        body: JSON.stringify({
+                            ...search,
+                            journey_index: index,
+                            departure: journey.startDateTime,
+                            arrival: journey.arrivalDateTime
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.message || "Unable to select journey."
+                    );
+                }
+
+                // Journey successfully saved to PHP session
+                window.location.href = "./tickets/checkout.php";
+
+            } catch (error) {
+                console.error("Booking error:", error);
+
+                showMessage(
+                    error.message || "Unable to select this journey.",
+                    true
+                );
+
+                bookButton.disabled = false;
+                bookButton.textContent = "Book Now";
+            }
+        });
 
         return card;
     }
@@ -239,7 +300,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         journeys.forEach((journey, index) => {
             fragment.appendChild(
-                createJourneyCard(journey, index)
+                createJourneyCard(journey, index, data.search)
             );
         });
 
@@ -380,6 +441,11 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             displayJourneys(data);
+            window.scrollBy({
+                top: scrollPixels,
+                left: 0,
+                behavior: 'smooth' // Change to 'instant' for no animation
+            });
 
         } catch (error) {
             if (
@@ -403,5 +469,4 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
     });
-
 });

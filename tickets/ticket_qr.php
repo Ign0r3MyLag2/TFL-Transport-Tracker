@@ -2,51 +2,78 @@
 <?php
 session_start();
 
-// Check if the user is logged in
-if (!isset($_SESSION['UUID'])) {
-    header('Location: ../pages/login.php');
-    exit;
-}
+header('Cache-Control: no-store');
+header('Referrer-Policy: no-referrer');
 
-// Database connection
 require_once __DIR__ . '/../include/private/db.php';
 
-// Get the ticket ID from the URL
-$ticketId = $_GET['id'] ?? '';
+$ticketId = is_string($_GET['id'] ?? null)
+    ? trim($_GET['id'])
+    : '';
 
-if (!is_string($ticketId) || $ticketId === '') {
+if (!preg_match(
+    '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i',
+    $ticketId
+)) {
     http_response_code(400);
     exit('Invalid ticket ID.');
 }
 
-// Verify that the ticket belongs to the logged-in user
-$stmt = $conn->prepare(
-    "SELECT Ticket_ID, Start_Station, End_Station, Ticket_Status, Date, Cost
-     FROM orders
-     WHERE Ticket_ID = ? AND UUID = ?
-     LIMIT 1"
-);
+$UUID = isset($_SESSION['UUID'])
+    ? (string) $_SESSION['UUID']
+    : '';
 
-if (!$stmt) {
+try {
+    // Allow:
+    // 1. An unlinked ticket, using its ticket ID.
+    // 2. A linked ticket belonging to the signed-in user.
+    //
+    // Recheck ownership on every request.
+    $stmt = $conn->prepare(
+        "SELECT
+            Ticket_ID,
+            Start_Station,
+            End_Station,
+            Ticket_Status,
+            Date,
+            Cost
+         FROM orders
+         WHERE Ticket_ID = ?
+           AND (
+               UUID IS NULL
+               OR TRIM(UUID) = ''
+               OR (? <> '' AND UUID = ?)
+           )
+         LIMIT 1"
+    );
+
+    if (!$stmt) {
+        throw new RuntimeException('Unable to prepare ticket query.');
+    }
+
+    $stmt->bind_param('sss', $ticketId, $UUID, $UUID);
+
+    if (!$stmt->execute()) {
+        throw new RuntimeException('Unable to execute ticket query.');
+    }
+
+    $ticket = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+} catch (Throwable $exception) {
+    error_log('Ticket QR lookup failed: ' . $exception->getMessage());
+
     http_response_code(500);
-    exit('Unable to load ticket.');
+    exit('Unable to load your ticket. Please try again.');
 }
 
-$UUID = $_SESSION['UUID'];
-
-$stmt->bind_param("ss", $ticketId, $UUID);
-$stmt->execute();
-
-$result = $stmt->get_result();
-
-if ($result->num_rows === 0) {
+if (!$ticket) {
     http_response_code(404);
     exit('Ticket not found or access denied.');
 }
 
-$ticket = $result->fetch_assoc();
-
-$stmt->close();
+$displayCost = is_numeric($ticket['Cost'])
+    ? '£' . number_format((float) $ticket['Cost'], 2)
+    : 'Unavailable';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -109,9 +136,9 @@ $stmt->close();
             </p>
         </div>
 
-        <!-- Return to Dashboard -->
+        <!-- Return -->
         <button type="button" class="back-button" onclick="window.close()">
-            Back to Dashboard
+            Back
         </button>
 
     </main>

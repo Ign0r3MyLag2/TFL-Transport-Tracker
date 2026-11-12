@@ -1,6 +1,9 @@
 <?php
     require_once __DIR__ . '/include/private/db.php';
     session_start();
+
+    $scrollAmount = 500;
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -81,6 +84,10 @@
             <button type="submit">Plan Journey</button>
         </form>
     </div>
+
+    <script>
+        const scrollPixels = <?php echo json_encode((int)$scrollAmount); ?>;
+    </script>
 
     <div id="journey-results" aria-live="polite"></div>
 
