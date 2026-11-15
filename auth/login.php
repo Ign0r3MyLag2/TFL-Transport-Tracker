@@ -2,46 +2,44 @@
 session_start();
 require_once __DIR__ . '/../include/private/db.php';
 
+$message = '';
+$messageType = '';
+$success = false;
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Escape and strip tags from the input
-    $Username = mysqli_real_escape_string($conn, stripslashes($_POST['Username']));
-    $Password = mysqli_real_escape_string($conn, stripslashes($_POST['password']));
-
-    // Query to fetch user data based on the provided username
-    $sql = "SELECT * FROM users WHERE Username = '$Username'";
-    $result = $conn->query($sql);
-
-    if ($result->num_rows > 0) {
-        // Fetch the user row
-        $row = $result->fetch_assoc();
-        $hashedPassword = $row['Password'];
-
-        // Verify the provided password with the hashed password
-        if (password_verify($Password, $hashedPassword)) {
-            // Set session variables with user data
-            $_SESSION["UUID"] = $row["UUID"];
-            $_SESSION["Username"] = $row["Username"];
-            $_SESSION["F_Name"] = $row["F_Name"];
-            $_SESSION["L_Name"] = $row["L_Name"];
-            $_SESSION["Email"] = $row["Email"];
-
-            // Redirect to the dashboard
-            header("Location: dashboard.php");
-            exit();
-        } else {
-            // Display an error message if the password is incorrect
-            echo "<div class='form'>
-            <h3>Username/password is incorrect.</h3>
-            <br/>Click here to <a href='login.php'>Login</a></div>";
-        }
+    $username = trim((string)($_POST['Username'] ?? ''));
+    $password = (string)($_POST['password'] ?? '');
+    if ($username === '' || $password === '') {
+        $message = 'Please enter your username and password.';
+        $messageType = 'error';
     } else {
-        // Display an error message if the username does not exist
-        echo "<div class='form'>
-        <h3>Username/password is incorrect.</h3>
-        <br/>Click here to <a href='login.php'>Login</a></div>";
+        $stmt = $conn->prepare('SELECT UUID, Username, F_Name, L_Name, Email, Password FROM users WHERE Username = ? LIMIT 1');
+        if (!$stmt) {
+            $message = 'Unable to log in right now. Please try again later.';
+            $messageType = 'error';
+            error_log('Login prepare failed: ' . $conn->error);
+        } else {
+            $stmt->bind_param('s', $username);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $user = $result->fetch_assoc();
+            $stmt->close();
+            if ($user && password_verify($password, $user['Password'])) {
+                session_regenerate_id(true);
+                foreach (['UUID', 'Username', 'F_Name', 'L_Name', 'Email'] as $key) {
+                    $_SESSION[$key] = $user[$key];
+                }
+                $success = true;
+                $message = 'You have logged in successfully. Redirecting to your dashboard...';
+                $messageType = 'success';
+                header('Refresh: 3; url=dashboard.php');
+            } else {
+                $message = 'Username or password is incorrect.';
+                $messageType = 'error';
+            }
+        }
     }
-} else {
-    // Display the login form
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -52,27 +50,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="icon" type="image/x-icon" href="../include/images/logo.png">
     <title>Login - TFL Ticket Tracker</title>
 </head>
-
 <body class="login-body">
-
     <?php require_once __DIR__ . '/../include/Templates/header.php'; ?>
-
     <main class="login-container">
         <div class="login-form">
             <h1>Login</h1>
-            <form action="" method="post">
-                <input type="text" class="login-input" name="Username" placeholder="Username" required>
-                <input type="password" class="login-input" name="password" placeholder="Password" required>
-                <button type="submit">Log In</button>
-                <p class="link">Don't have an account? <button type="button" onclick="window.location.href='register.php'">Register Now</button></p>
-            </form>
+            <?php if ($message !== ''): ?>
+                <div class="auth-message auth-message--<?= $messageType ?>" role="<?= $success ? 'status' : 'alert' ?>">
+                    <p><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
+                    <?php if ($success): ?>
+                        <p><a href="dashboard.php">Go to dashboard now</a></p>
+                    <?php else: ?>
+                        <p><a href="login.php">Try again</a></p>
+                    <?php endif; ?>
+                </div>
+            <?php else: ?>
+                <form action="" method="post">
+                    <input type="text" class="login-input" name="Username" placeholder="Username" autocomplete="username" required>
+                    <input type="password" class="login-input" name="password" placeholder="Password" autocomplete="current-password" required>
+                    <button type="submit">Log In</button>
+                    <p class="link">Don't have an account? <button type="button" onclick="window.location.href='register.php'">Register Now</button></p>
+                </form>
+            <?php endif; ?>
         </div>
     </main>
-
     <?php require_once __DIR__ . '/../include/Templates/footer.php'; ?>
-
 </body>
 </html>
-<?php
-}
-?>

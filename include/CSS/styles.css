@@ -1326,3 +1326,10 @@
     display: block;
     margin: 0;
 }
+/*Authentication messages*/
+.auth-message { width: 100%; box-sizing: border-box; padding: 1rem; border-radius: 4px; text-align: center; line-height: 1.5; }
+.auth-message p { margin: 0 0 0.75rem; }
+.auth-message p:last-child { margin-bottom: 0; }
+.auth-message--error { background: #fff1f0; color: #8c1d18; border: 1px solid #d71920; }
+.auth-message--success { background: #eaf7ee; color: #14532d; border: 1px solid #27834c; }
+.auth-message a { color: inherit; font-weight: 700; text-decoration: underline; }
