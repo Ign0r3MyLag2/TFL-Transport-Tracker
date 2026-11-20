@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $success = true;
                 $message = 'You have logged in successfully. Redirecting to your dashboard...';
                 $messageType = 'success';
-                header('Refresh: 3; url=dashboard.php');
+                header('Refresh: 1; url=dashboard.php');
             } else {
                 $message = 'Username or password is incorrect.';
                 $messageType = 'error';

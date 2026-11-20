@@ -1,12 +1,14 @@
 <?php
-$servername = "localhost";
-$username = "";
-$password = "";
-$dbname = "tfl-tickets";
+$dbHost = "localhost";
+$dbUser = "";
+$dbPassword = "";
+$dbName = "tfl-tickets";
 
-$conn = new mysqli($servername, $username, $password, $dbname);
+$conn = new mysqli($dbHost, $dbUser, $dbPassword, $dbName);
 
 if ($conn->connect_error) {
-    die("Database connection failed: " . $conn->connect_error);
+    error_log("Database connection failed: " . $conn->connect_error);
+    http_response_code(500);
+    exit("Database connection failed.");
 }
 ?>
